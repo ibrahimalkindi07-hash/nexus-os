@@ -1,0 +1,156 @@
+/* ==========================================================
+   Nexus OS - Window styles
+   ========================================================== */
+
+.windows-layer {
+  position: absolute;
+  inset: 0;
+  bottom: var(--taskbar-height);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.window {
+  position: absolute;
+  pointer-events: auto;
+  background: rgba(10, 14, 11, 0.96);
+  border: 1px solid var(--nexus-border-bright);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  min-height: 200px;
+  backdrop-filter: blur(4px);
+}
+
+.window.focused {
+  border-color: var(--accent);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 255, 136, 0.15);
+}
+
+.window.minimized {
+  display: none;
+}
+
+.window.maximized .window-resize-handle {
+  display: none;
+}
+
+.window-titlebar {
+  height: 32px;
+  background: linear-gradient(180deg, rgba(0, 255, 136, 0.08), rgba(0, 255, 136, 0.02));
+  border-bottom: 1px solid var(--nexus-border-bright);
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  cursor: grab;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.window-titlebar:active {
+  cursor: grabbing;
+}
+
+.window.focused .window-titlebar {
+  background: linear-gradient(180deg, rgba(0, 255, 136, 0.14), rgba(0, 255, 136, 0.04));
+  border-bottom-color: var(--accent);
+}
+
+.window-icon {
+  margin-right: 8px;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.window-title {
+  flex: 1;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--nexus-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.window.focused .window-title {
+  color: var(--accent);
+}
+
+.window-controls {
+  display: flex;
+  gap: 2px;
+}
+
+.window-btn {
+  width: 28px;
+  height: 22px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--nexus-fg);
+  font-size: 12px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.window-btn:hover {
+  background: rgba(0, 255, 136, 0.12);
+  border-color: var(--nexus-border-bright);
+  color: var(--accent);
+}
+
+.window-btn-close:hover {
+  background: var(--nexus-red);
+  color: #fff;
+  border-color: var(--nexus-red);
+}
+
+.window-body {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+}
+
+/* Resize handles */
+.window-resize-handle {
+  position: absolute;
+  z-index: 2;
+}
+
+.window-resize-handle-se {
+  right: -2px;
+  bottom: -2px;
+  width: 16px;
+  height: 16px;
+  cursor: se-resize;
+}
+
+.window-resize-handle-s {
+  right: 16px;
+  bottom: -2px;
+  left: 16px;
+  height: 4px;
+  cursor: s-resize;
+}
+
+.window-resize-handle-e {
+  top: 16px;
+  bottom: 16px;
+  right: -2px;
+  width: 4px;
+  cursor: e-resize;
+}
+
+/* Resize handle visual indicator (corner) */
+.window-resize-handle-se::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--nexus-border-bright);
+  border-bottom: 2px solid var(--nexus-border-bright);
+}

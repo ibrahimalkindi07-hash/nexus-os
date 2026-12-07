@@ -1,0 +1,71 @@
+{
+  "name": "nexus-os",
+  "version": "1.0.0",
+  "description": "Nexus OS - A modular desktop environment built on Electron for Windows",
+  "main": "main.js",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js",
+    "start": "node launch.js",
+    "dev": "node launch.js --enable-logging",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "repair": "node scripts/repair-electron.js"
+  },
+  "keywords": [
+    "electron",
+    "desktop",
+    "os",
+    "nexus"
+  ],
+  "author": "Nexus OS Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "dependencies": {
+    "electron": "^28.3.3"
+  },
+  "devDependencies": {
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.nexus.os",
+    "productName": "NexusOS",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "launch.js",
+      "core/**/*",
+      "apps/**/*",
+      "styles/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icons/nexus.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nexus OS"
+    }
+  }
+}

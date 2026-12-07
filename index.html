@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self';">
+  <title>Nexus OS</title>
+
+  <link rel="stylesheet" href="styles/desktop.css" />
+  <link rel="stylesheet" href="styles/windows.css" />
+  <link rel="stylesheet" href="styles/terminal.css" />
+  <link rel="stylesheet" href="styles/apps.css" />
+</head>
+<body>
+  <!-- ====================================================== -->
+  <!-- BOOT SCREEN                                              -->
+  <!-- ====================================================== -->
+  <div id="boot-screen" class="boot-screen">
+    <div class="boot-content">
+      <pre class="boot-logo">
+ _   _  ___  __  __  ___  ____   ___  ____
+| \ | |/ _ \|  \/  |/ _ \|  _ \ / _ \|  _ \
+|  \| | | | | |\/| | | | | | | | | | | |_) |
+| |\  | |_| | |  | | |_| | |_| | |_| |  _ <
+|_| \_|\___/|_|  |_|\___/|____/ \___/|_| \_\
+      </pre>
+      <div class="boot-log" id="boot-log"></div>
+      <div class="boot-progress"><div class="boot-progress-bar" id="boot-progress-bar"></div></div>
+    </div>
+  </div>
+
+  <!-- ====================================================== -->
+  <!-- LOCK SCREEN                                              -->
+  <!-- ====================================================== -->
+  <div id="lock-screen" class="lock-screen hidden">
+    <div class="lock-content">
+      <div class="lock-logo">NEXUS</div>
+      <div class="lock-subtitle">Welcome back</div>
+      <input type="password" id="lock-pin" class="lock-pin" placeholder="PIN (any value unlocks for now)" />
+      <button id="lock-unlock" class="lock-unlock-btn">UNLOCK</button>
+      <div class="lock-hint" id="lock-hint"></div>
+    </div>
+  </div>
+
+  <!-- ====================================================== -->
+  <!-- DESKTOP                                                  -->
+  <!-- ====================================================== -->
+  <div id="desktop" class="desktop hidden">
+    <!-- Wallpaper layer (set via JS) -->
+    <div class="wallpaper" id="wallpaper"></div>
+
+    <!-- Desktop icons -->
+    <div class="desktop-icons" id="desktop-icons"></div>
+
+    <!-- Windows layer -->
+    <div class="windows-layer" id="windows-layer"></div>
+
+    <!-- Notifications layer -->
+    <div class="notifications-layer" id="notifications-layer"></div>
+
+    <!-- Start menu -->
+    <div class="start-menu hidden" id="start-menu">
+      <div class="start-menu-header">
+        <div class="start-menu-title">NEXUS</div>
+        <input type="text" class="start-menu-search" id="start-menu-search" placeholder="Search applications..." />
+      </div>
+      <div class="start-menu-section-title">APPLICATIONS</div>
+      <div class="start-menu-apps" id="start-menu-apps"></div>
+      <div class="start-menu-footer">
+        <button class="start-menu-footer-btn" data-action="lock">🔒 Lock</button>
+        <button class="start-menu-footer-btn" data-action="settings">⚙ Settings</button>
+        <button class="start-menu-footer-btn" data-action="about">ℹ About</button>
+      </div>
+    </div>
+
+    <!-- Taskbar -->
+    <div class="taskbar">
+      <button class="start-button" id="start-button" title="Start">
+        <span class="start-button-bracket">[</span>
+        <span class="start-button-text">NEXUS</span>
+        <span class="start-button-bracket">]</span>
+      </button>
+
+      <div class="taskbar-apps" id="taskbar-apps"></div>
+
+      <div class="taskbar-tray">
+        <div class="tray-network" id="tray-network" title="Network status">
+          <span class="tray-icon">📶</span>
+          <span class="tray-text" id="tray-network-text">—</span>
+        </div>
+        <div class="tray-clock" id="tray-clock">--:--:--</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================== -->
+  <!-- APP HOST (app HTML is injected into windows)            -->
+  <!-- ====================================================== -->
+  <template id="window-template">
+    <div class="window" tabindex="0">
+      <div class="window-titlebar">
+        <span class="window-icon">▣</span>
+        <span class="window-title">App</span>
+        <div class="window-controls">
+          <button class="window-btn window-btn-minimize" title="Minimize">─</button>
+          <button class="window-btn window-btn-maximize" title="Maximize">□</button>
+          <button class="window-btn window-btn-close" title="Close">✕</button>
+        </div>
+      </div>
+      <div class="window-body"></div>
+      <div class="window-resize-handle window-resize-handle-se"></div>
+      <div class="window-resize-handle window-resize-handle-e"></div>
+      <div class="window-resize-handle window-resize-handle-s"></div>
+    </div>
+  </template>
+
+  <!-- All script code is plain JS, loaded as module. -->
+  <script type="module" src="core/wm.js"></script>
+  <script type="module" src="core/boot.js"></script>
+  <script type="module" src="core/notify.js"></script>
+  <script type="module" src="core/startmenu.js"></script>
+  <script type="module" src="core/desktop.js"></script>
+
+  <script type="module" src="apps/files/files.js"></script>
+  <script type="module" src="apps/terminal/terminal.js"></script>
+  <script type="module" src="apps/editor/editor.js"></script>
+  <script type="module" src="apps/browser/browser.js"></script>
+  <script type="module" src="apps/notes/notes.js"></script>
+  <script type="module" src="apps/settings/settings.js"></script>
+  <script type="module" src="apps/system/system.js"></script>
+  <script type="module" src="apps/security/security.js"></script>
+  <script type="module" src="apps/gangchat/gangchat.js"></script>
+  <script type="module" src="apps/whiteboard/whiteboard.js"></script>
+
+  <script type="module" src="renderer.js"></script>
+</body>
+</html>
