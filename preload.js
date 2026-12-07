@@ -14,7 +14,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 // so this only matters for main -> renderer pushes).
 const ALLOWED_PUSH_CHANNELS = new Set([
   'nexus:notify',
-  'nexus:lock'
+  'nexus:lock',
+  'nexus:download-done'
 ]);
 
 contextBridge.exposeInMainWorld('nexus', {
@@ -99,6 +100,17 @@ contextBridge.exposeInMainWorld('nexus', {
   // -----------------------------------------------------------------------
   external: {
     open: (which) => ipcRenderer.invoke('external:open', which)
+  },
+
+  // -----------------------------------------------------------------------
+  // Downloads (saved into userData/downloads/)
+  // -----------------------------------------------------------------------
+  downloads: {
+    list: () => ipcRenderer.invoke('downloads:list'),
+    openFolder: () => ipcRenderer.invoke('downloads:openFolder'),
+    open: (path) => ipcRenderer.invoke('downloads:open', path),
+    showInFolder: (path) => ipcRenderer.invoke('downloads:showInFolder', path),
+    delete: (path) => ipcRenderer.invoke('downloads:delete', path)
   },
 
   // -----------------------------------------------------------------------

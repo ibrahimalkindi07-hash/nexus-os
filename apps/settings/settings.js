@@ -10,8 +10,12 @@ const THEMES = [
 ];
 
 const WALLPAPERS = [
-  { id: 'default', label: 'Default' },
-  { id: 'grid',    label: 'Grid' }
+  { id: 'cybergrid', label: 'Cyber Grid',     desc: 'Animated retro sun + spinning horizon' },
+  { id: 'matrix',    label: 'Matrix Rain',    desc: 'Falling green code' },
+  { id: 'horizon',   label: 'Synthwave',      desc: 'Sun, mountains, retro grid' },
+  { id: 'neon-city', label: 'Neon City',      desc: 'Cyberpunk skyline at night' },
+  { id: 'aurora',    label: 'Aurora',         desc: 'Northern lights over peaks' },
+  { id: 'grid',      label: 'Minimal Grid',   desc: 'Simple green grid' }
 ];
 
 const SettingsApp = {
@@ -101,6 +105,9 @@ const SettingsApp = {
               ${WALLPAPERS.map((w) => `<option value="${w.id}" ${s.wallpaper === w.id ? 'selected' : ''}>${w.label}</option>`).join('')}
             </select>
           </div>
+        </div>`;
+        html += `<div class="settings-wallpaper-info" style="font-size:11px;color:var(--nexus-fg);opacity:0.6;margin-top:-6px;padding-bottom:8px;">
+          ${(WALLPAPERS.find(w => w.id === s.wallpaper) || WALLPAPERS[0]).desc}
         </div>`;
         html += `<div class="settings-status"></div>`;
         html += `<div style="margin-top:24px;"><button id="settings-apply-appearance">Apply</button></div>`;

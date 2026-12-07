@@ -7,6 +7,7 @@ const START_MENU_APPS = [
   { id: 'terminal',  title: 'Terminal',      icon: '💻', keywords: 'cli shell command prompt' },
   { id: 'editor',    title: 'Code Editor',   icon: '📝', keywords: 'code ide monaco python html javascript' },
   { id: 'browser',   title: 'Browser',       icon: '🌐', keywords: 'web internet google claude github' },
+  { id: 'downloads', title: 'Downloads',     icon: '📥', keywords: 'downloads saved files' },
   { id: 'notes',     title: 'Notes',         icon: '📝', keywords: 'note memo markdown' },
   { id: 'security',  title: 'Security Lab',  icon: '🔐', keywords: 'security lab pentest' },
   { id: 'gangchat',  title: 'Gang Chat',     icon: '💬', keywords: 'chat gang messaging' },

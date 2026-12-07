@@ -49,7 +49,7 @@ window.registerApp({
   title: 'Gang Chat',
   icon: '💬',
   factory(container) {
-    // Mount your existing UI into `container`.
+    // Mount your existing UI into the container.
     return { dispose() {} };
   }
 });`;

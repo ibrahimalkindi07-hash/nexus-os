@@ -42,7 +42,7 @@ window.registerApp({
   title: 'Security Lab',
   icon: '🔐',
   factory(container) {
-    // Mount your existing lab UI into `container`.
+    // Mount your existing lab UI into the container.
     return { dispose() {} };
   }
 });`;

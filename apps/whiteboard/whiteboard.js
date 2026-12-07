@@ -45,7 +45,7 @@ window.registerApp({
   title: 'Whiteboard',
   icon: '🎨',
   factory(container) {
-    // Mount your existing whiteboard into `container`.
+    // Mount your existing whiteboard into the container.
     return { dispose() {} };
   }
 });`;

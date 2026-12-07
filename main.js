@@ -31,6 +31,7 @@ Menu.setApplicationMenu(null);
 const USER_DATA_DIR = app.getPath('userData');
 const NOTES_DIR = path.join(USER_DATA_DIR, 'notes');
 const NEXUS_HOME_DIR = path.join(USER_DATA_DIR, 'home');
+const DOWNLOADS_DIR = path.join(USER_DATA_DIR, 'downloads');
 
 function ensureDir(dir) {
   try {
@@ -42,6 +43,7 @@ function ensureDir(dir) {
 
 ensureDir(NOTES_DIR);
 ensureDir(NEXUS_HOME_DIR);
+ensureDir(DOWNLOADS_DIR);
 
 // ---------------------------------------------------------------------------
 // Main window
@@ -65,7 +67,8 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: false,        // preload needs fs; we still keep renderer isolated.
       webSecurity: true,
-      spellcheck: false
+      spellcheck: false,
+      webviewTag: true       // Browser app uses <webview> for embedded sites
     }
   });
 
@@ -91,6 +94,41 @@ function createWindow() {
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
     return { action: 'deny' };
+  });
+
+  // Intercept downloads from any <webview> in the renderer.
+  // We force them to land in our userData/downloads/ folder so downloads
+  // "stay inside Nexus OS" as the user requested.
+  const session = mainWindow.webContents.session;
+  session.on('will-download', (event, item, webContents) => {
+    // event is the Event object; item is an Electron DownloadItem.
+    // We override its save path before it starts.
+    const suggested = item.getFilename() || 'download';
+    let safeName = suggested.replace(/[^a-zA-Z0-9._\- ]/g, '_').slice(0, 200);
+    if (!safeName) safeName = 'download';
+
+    // Avoid overwriting existing files by adding -1, -2, ... suffix
+    let finalPath = path.join(DOWNLOADS_DIR, safeName);
+    let i = 1;
+    while (fs.existsSync(finalPath)) {
+      const ext = path.extname(safeName);
+      const base = safeName.slice(0, safeName.length - ext.length);
+      finalPath = path.join(DOWNLOADS_DIR, `${base}-${i}${ext}`);
+      i++;
+    }
+    item.setSavePath(finalPath);
+
+    // Notify the renderer when the download finishes.
+    item.once('done', (_event, state) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('nexus:download-done', {
+          filename: safeName,
+          path: finalPath,
+          state,
+          size: item.getReceivedBytes ? item.getReceivedBytes() : 0
+        });
+      }
+    });
   });
 }
 
@@ -367,6 +405,79 @@ ipcMain.handle('files:pickFolder', async () => {
 });
 
 // ===========================================================================
+// IPC: Downloads (stored in userData/downloads)
+ipcMain.handle('downloads:list', async () => {
+  try {
+    ensureDir(DOWNLOADS_DIR);
+    const files = await fsp.readdir(DOWNLOADS_DIR, { withFileTypes: true });
+    const items = [];
+    for (const f of files) {
+      if (!f.isFile()) continue;
+      const full = path.join(DOWNLOADS_DIR, f.name);
+      const stat = await fsp.stat(full);
+      items.push({
+        name: f.name,
+        path: full,
+        size: stat.size,
+        mtime: stat.mtimeMs
+      });
+    }
+    items.sort((a, b) => b.mtime - a.mtime);
+    return { ok: true, items, dir: DOWNLOADS_DIR };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle('downloads:openFolder', async () => {
+  try {
+    ensureDir(DOWNLOADS_DIR);
+    shell.openPath(DOWNLOADS_DIR);
+    return { ok: true, path: DOWNLOADS_DIR };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle('downloads:open', async (_event, filePath) => {
+  try {
+    const target = validatePath(filePath);
+    if (!target.startsWith(DOWNLOADS_DIR)) {
+      return { ok: false, error: 'file must be inside Nexus downloads directory' };
+    }
+    await shell.openPath(target);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle('downloads:showInFolder', async (_event, filePath) => {
+  try {
+    const target = validatePath(filePath);
+    if (!target.startsWith(DOWNLOADS_DIR)) {
+      return { ok: false, error: 'file must be inside Nexus downloads directory' };
+    }
+    shell.showItemInFolder(target);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle('downloads:delete', async (_event, filePath) => {
+  try {
+    const target = validatePath(filePath);
+    if (!target.startsWith(DOWNLOADS_DIR)) {
+      return { ok: false, error: 'file must be inside Nexus downloads directory' };
+    }
+    await fsp.unlink(target);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
 // IPC: Notes (stored in userData/notes)
 // ===========================================================================
 

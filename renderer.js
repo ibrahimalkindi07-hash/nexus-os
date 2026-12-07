@@ -10,13 +10,9 @@
  */
 
 // All registered apps. Each must export { id, title, icon, factory }.
-const APPS = {};
-
-// Apps register themselves onto this map via window.registerApp().
-function registerApp(app) {
-  APPS[app.id] = app;
-}
-window.registerApp = registerApp;
+// The registry is created early in index.html (before any module loads),
+// so we just reference the global here.
+const APPS = window.nexusApps;
 
 // ----------------------------------------------------------------------
 // Lock screen flow
@@ -90,7 +86,7 @@ async function applySettings() {
       document.documentElement.style.setProperty('--font-base', s.fontSize + 'px');
     }
 
-    window.nexusDesktop?.setWallpaper(s.wallpaper || 'default');
+    window.nexusDesktop?.setWallpaper(s.wallpaper || 'cybergrid');
   } catch (err) {
     console.error('applySettings failed', err);
   }

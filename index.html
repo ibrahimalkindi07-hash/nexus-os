@@ -114,6 +114,21 @@
     </div>
   </template>
 
+  <!-- IMPORTANT: define the global app registry BEFORE any module loads.
+       Module scripts execute in document order, so without this the app
+       modules would call registerApp() before it exists. -->
+  <script>
+    window.nexusApps = {};
+    window.registerApp = function (app) {
+      if (!app || !app.id) return;
+      window.nexusApps[app.id] = app;
+      // Notify any listeners that a new app has been registered.
+      window.dispatchEvent(new CustomEvent('nexus:app-registered', { detail: app }));
+    };
+    // Also re-broadcast when renderer.js finishes loading.
+    window.__nexusAppsReady = false;
+  </script>
+
   <!-- All script code is plain JS, loaded as module. -->
   <script type="module" src="core/wm.js"></script>
   <script type="module" src="core/boot.js"></script>
@@ -125,6 +140,7 @@
   <script type="module" src="apps/terminal/terminal.js"></script>
   <script type="module" src="apps/editor/editor.js"></script>
   <script type="module" src="apps/browser/browser.js"></script>
+  <script type="module" src="apps/downloads/downloads.js"></script>
   <script type="module" src="apps/notes/notes.js"></script>
   <script type="module" src="apps/settings/settings.js"></script>
   <script type="module" src="apps/system/system.js"></script>
